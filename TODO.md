@@ -146,11 +146,10 @@ Ideas that came up but aren't committed work. No ID until promoted into a track.
 - Let the note title be edited while recording too (header input is still hidden while
   live; one-line change in `outer-header/index.tsx`). Renaming after recording is done.
 - Contribute a fix upstream (branch from `main`, never `macalla`).
-- Use the app's built-in MCP server (`macalla mcp`: 9 read-only tools, 4 that write or
-  propose) from Cowork / Claude Desktop, e.g. to find the recording behind a calendar
-  appointment. Recordings carry no calendar link, so matching is by time (UTC
-  `started_at`/`ended_at`). Test pending, handoff in local-only `lab/`. Open: whether
-  Cowork tasks can call local MCP servers at all.
+- Build on the MCP server now in use from Cowork (set up 2026-12-21, see
+  `macalla/build-notes.md` → MCP server): e.g. meeting-prep or follow-up workflows.
+  Recordings carry no calendar link, so calendar matching is by time; connecting the
+  calendar in the app would link future recordings to events.
 - Voiceprint storage: upstream keeps every voiceprint as its own keychain item (about
   1,200 here), so any trust change prompts once per item. Better: one keychain item
   holding a key, voiceprints encrypted in `app.db`. Also, the expiry sweep ignores a

@@ -132,7 +132,6 @@ upgrades confirmed harmless.
    existing keychain item prompt again. Steps in TODO.md → Item detail. Leave `target/`
    alone until then: the daily-use app lives in `target/debug/bundle`.
    **T-BUILD-14** (export save dialog, one-line fork change) rides on the same rebuild.
-   Ask whether the Cowork MCP test ran (handoff in `lab/`, TODO.md → Unscheduled).
 3. T-BUILD-07 (kept): settle the open questions in TODO.md
    (which provider; manual switch or automatic failover). It is about *transcription*;
    off-machine *summaries* are already allowed per meeting.
@@ -161,6 +160,9 @@ upgrades confirmed harmless.
 - Keychain prompts ("wants to access key `com.anarlog.dev.secure-store`"): click Allow,
   never Deny (Deny orphans the item). Cause and cleanup recipe: build-notes → Keychain.
   Never run `security dump-keychain -a` or `-d` on the login keychain.
+- The app's MCP server (`macalla mcp`) is registered in Claude Desktop and used by the
+  operator's Cowork projects; it has write tools too. After T-BUILD-12 or any CLI change,
+  check it still lists meetings. Details: build-notes → MCP server.
 - Record only from the bundle (Finder or `open`), never `pnpm dev:desktop`: dev mode
   attributes audio permissions to the editor. Every rebuild must be re-signed with the
   identifier requirement or permissions are lost (exact steps in build-notes).

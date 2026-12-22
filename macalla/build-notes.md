@@ -231,6 +231,27 @@ codesign --force --sign - --identifier com.hyprnote.dev \
   previews) and unlocks the icon picker (`MACALLA_UNLOCK_APP_ICONS` in
   `settings/appearance/app-icon.tsx`).
 
+## MCP server (Claude Desktop and Cowork)
+In use from 2026-12-21: Cowork tasks can call it.
+- **Setup:** in `~/Library/Application Support/Claude/claude_desktop_config.json`, under
+  `"mcpServers"`: `"macalla": {"command": "/Users/<you>/.local/bin/macalla", "args":
+  ["mcp"]}`. Full path (no `~`, no PATH lookup); the `macalla` wrapper, never
+  `anarlog-dev`. Quit Claude Desktop with ⌘Q and reopen. Log:
+  `~/Library/Logs/Claude/mcp-server-macalla.log`.
+- **Tools** (`apps/cli/src/mcp.rs`): read-only `list_meetings`, `get_meeting`,
+  `get_meeting_transcript`, `export_meeting`, `list_folders`,
+  `get_recurring_meeting_history`, `list_proposals`, `get_proposal`,
+  `get_recording_import`. Writing: `propose_summary_edit` and `propose_memo_edit` (held
+  until applied in the app), `decline_proposal`, `import_recording` (creates a meeting
+  from an audio file; needs the app running). Cowork briefs should name which are allowed.
+- **Data:** reads `app.db` directly; the app needn't be running for reads. Times are UTC.
+  No meeting has a calendar link (no calendar connected in the app), so match
+  appointments by `started_at`/`ended_at`. `list_meetings` is newest first, 200 per page,
+  no date filter.
+- **Rebuilds:** the app refreshes the `anarlog-dev` symlink at launch and the wrapper
+  follows it, so the config survives rebuilds. T-BUILD-12 keeps the `com.hyprnote.dev`
+  data folder, so the server keeps reading the same database.
+
 ## Blocked: silent cloud fallback for live transcription
 With no live-capable model configured (e.g. Soniqo's model still downloading), upstream
 starts the session anyway with an empty server URL, which resolves to the Deepgram adapter
