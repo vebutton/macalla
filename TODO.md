@@ -49,6 +49,7 @@
 - [ ] T-BUILD-12 Optimized bundle: build the recording app in release mode with debug assertions kept on, time on-device transcription and speaker labelling before and after, and keep whichever build wins
 - [ ] T-BUILD-13 Keychain prompts on voiceprint expiry: confirm that candidates made by the current build expire without prompting, and if they don't, sign with a stable identity so rebuilds stop multiplying prompts
 - [ ] T-BUILD-14 Export asks where to save (fork change): note export opens a macOS save dialog instead of writing straight to the Export location or Downloads
+- [ ] T-BUILD-15 Assign the whole mic channel at once (fork change): naming a speaker on a mic-channel line can apply to every mic line, as it already does for remote speakers
 
 ## 2. Item detail
 
@@ -108,6 +109,17 @@
   setting still picks the starting folder. Cancel returns `null`, which upstream already
   handles. No-code alternative in the meantime: Settings → General → Storage → Export
   location.
+- **T-BUILD-15** — Why: mic-channel words carry no `speaker_index` (the mic is assumed to
+  be one person), so the assign picker hides "Apply to all" (`speaker-assign.tsx`,
+  `showAssignmentScope`) and `upsertSpeakerAssignment` (`stt/utils.ts`) forces segment
+  scope. Naming yourself in an older recording meant one paragraph per click. Remote
+  speakers with an index already apply to all (confirmed 2026-12-22). Change: for a
+  `DirectMic` segment with no index, allow scope "all" for channel 0 with
+  `speaker_index: null`; check that the TS scope resolver and the renderer accept a
+  null index for a channel-wide assignment. No voiceprint gain: the operator's voiceprint
+  already exists from the isolated mic. Check first (no code): the operator's own person
+  record has an empty name; set it in the profile and see whether mic lines then show
+  the name. Rides on the same rebuild as T-BUILD-12/14.
 
 ## 3. Open questions
 - Which third-party transcription API is the fallback? Resolves at T-BUILD-07.
@@ -155,6 +167,24 @@ Ideas that came up but aren't committed work. No ID until promoted into a track.
   holding a key, voiceprints encrypted in `app.db`. Also, the expiry sweep ignores a
   failed keychain delete and then drops the database row, which orphans the item.
   Upstream-worthy; also a possible fork change.
+- Name recurring speakers from voiceprints. Today (2026-12-22) only the operator's own
+  voice is confirmed (66 exemplars from the headphone mic channel); ~1,150 candidates are
+  unnamed, there is one person record and no note lists participants, so automatic
+  speaker naming never runs. How it works: naming a speaker in a transcript with "all"
+  scope promotes that meeting's candidates to a voiceprint (`stt/queries.ts` →
+  `promote_voiceprint_candidates`). Later meetings are matched only against people listed
+  as participants on the note, and only with 2+ remote participants (1:1s are named from
+  the participant list); match floor 0.62, margin 0.08 (`crates/voiceprint/src/matching.rs`).
+  Steps: 1. Check whether summaries use assigned speaker names or "Speaker N"; if not,
+  this does little for summaries. 2. Get participants onto notes: connect the calendar
+  (see the direct-calendar line below) or add them by hand. 3. Name speakers in a few
+  recent multi-person meetings (candidates expire after 45 days). Possible fork change:
+  when a note has no participants, match against all known voiceprints. Each named
+  voiceprint is another keychain item, so settle T-BUILD-13 first. Confirmed
+  2026-12-22: adding attendees and re-transcribing names no one new (log
+  `known_speakers_loaded humans=6`, `diarization.identified=0`), so the first meeting
+  with new people always needs manual naming; "Apply to all" on a remote speaker labels
+  every line. Mic-channel lines can't be assigned in bulk (T-BUILD-15).
 - Remove the upsell UI (e.g. "Get Pro" on the Summary tab) from the Macalla build. Done
   so far: the app-icon picker is unlocked.
 - Real word timestamps for Soniqo Parakeet batch transcripts: keep the model's own
