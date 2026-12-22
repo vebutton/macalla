@@ -503,3 +503,47 @@ optionally `CARGO_INCREMENTAL=0`, in `.envrc`; estimated 34 GB → 10–15 GB.
 **Session close (2026-12-21)**
 - T-BUILD-14 opened (agreed). T-BUILD-13 opened (agreed in the session as "a check on Dec 28"). Next rebuild
   (T-BUILD-12) will make every existing item prompt again, so T-BUILD-13 comes first.
+
+## 2026-12-22 — Voiceprints and speaker naming
+
+**Done**
+- Answered "are the voiceprints tied to people?" from the code and a read-only look at
+  `app.db`. 66 confirmed voiceprints, all the operator's own (`isolated_mic_capture`,
+  headphone mic channel); ~1,150 unnamed candidates; one person record; no note had
+  participants.
+- Traced the flow:
+  - Naming a speaker with "Apply to all" promotes that transcript's candidates to a
+    voiceprint (`stt/queries.ts` → `promote_voiceprint_candidates`).
+  - Automatic naming (`maybe_assign_speakers_from_voiceprints`,
+    `plugins/transcription/src/voiceprint.rs`) matches only against people listed as
+    participants on the note, and only with 2+ remote participants (1:1s are named from
+    the participant list).
+  - Thresholds: score ≥ 0.62, margin ≥ 0.08 (`crates/voiceprint/src/matching.rs`), and
+    the last speaker is named by elimination.
+- Operator test, a live meeting with four other people, attendees added by hand, then
+  re-transcribed: no names. Log `known_speakers_loaded humans=6`,
+  `diarization.identified=0`. Expected, since none of them had a voiceprint yet.
+  Re-transcribe found 5 remote labels where the first pass found 4.
+- Operator test on an older recording: naming themself on "Speaker 1" labelled one
+  paragraph only. Data showed both assignments on mic-channel words (channel 0, no
+  `provider_speaker_index`), so scope fell back to segment. Naming a remote speaker with
+  "Apply to all" labelled every line.
+- TODO.md: Unscheduled line "Name recurring speakers from voiceprints"; opened
+  T-BUILD-15 (agreed). Commit `e72ca2d303`, pushed.
+
+**Findings**
+- The first meeting with new people always needs naming by hand; adding attendees
+  alone never names anyone.
+- Mic-channel words carry no speaker index, so the picker hides "Apply to all"
+  (`speaker-assign.tsx`) and `upsertSpeakerAssignment` (`stt/utils.ts`) forces segment
+  scope. Remote speakers apply to all as designed.
+- The operator's own person record has an empty name. Whether setting it relabels mic
+  lines is untested (T-BUILD-15 → check first).
+- The summary input gets each segment's displayed speaker label plus the participant
+  list (`enhance-transform.ts`, `enhance.user.md.jinja`). Whether names reach the
+  summary after naming is not yet confirmed. The operator's short templates may not
+  attribute points to people anyway.
+
+**Ruled out**
+- Re-transcribing after adding attendees as a way to get names: there are no
+  voiceprints to match until speakers are named once.

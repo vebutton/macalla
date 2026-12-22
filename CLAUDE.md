@@ -103,7 +103,7 @@ Upstream's stack, pinned by upstream. Don't pick different versions.
   via oMLX, CLI exports Markdown. Live webinars confirmed (T-BUILD-06, closed
   2026-11-13). **Key win (2026-12-21):** the app's MCP server serves meetings to Claude
   Desktop and Cowork, and the operator's Cowork projects rely on it. Left: T-BUILD-07 (API fallback), T-BUILD-12 (release build), T-BUILD-13
-  (keychain prompts check).
+  (keychain prompts check), T-BUILD-14 (export dialog), T-BUILD-15 (mic-channel naming).
 - **Depends on:** Nothing. This is the first track.
 
 **Further tracks:** None yet. Candidates sit in `TODO.md` → Unscheduled.
@@ -117,11 +117,11 @@ Upstream's stack, pinned by upstream. Don't pick different versions.
 
 > Task state is not kept here: open items, progress and recurring work live in `TODO.md`.
 
-**Last:** 2026-12-21. 60+ keychain prompts at launch, traced to upstream storing each
-voiceprint as its own keychain item; expiring candidates from older builds prompt when
-the sweep deletes them. Deleted the 173 old-build candidates (app quit, no prompts),
-verified a clean relaunch, opened T-BUILD-13. Before that (2026-11-19): Homebrew
-upgrades confirmed harmless.
+**Last:** 2026-12-22. Voiceprints: only the operator's own are confirmed; others get
+one by naming them once with "Apply to all" on a remote speaker. Automatic naming only
+matches people listed as attendees (2+ remote). Mic lines can't be named in bulk:
+opened T-BUILD-15. Before that (2026-12-21): keychain prompts traced to voiceprint
+expiry, T-BUILD-13 opened.
 
 **Next session — pick up here:**
 1. Cold start: re-read CLAUDE.md and CLAUDE.local.md. Consult `macalla/session-state.md`
@@ -132,7 +132,9 @@ upgrades confirmed harmless.
    **T-BUILD-12** (release build, timed) comes after T-BUILD-13: a new binary makes every
    existing keychain item prompt again. Steps in TODO.md → Item detail. Leave `target/`
    alone until then: the daily-use app lives in `target/debug/bundle`.
-   **T-BUILD-14** (export save dialog, one-line fork change) rides on the same rebuild.
+   **T-BUILD-14** (export save dialog, one-line fork change) and **T-BUILD-15** (assign
+   the whole mic channel at once; first try setting the operator's own name in the
+   profile) ride on the same rebuild.
 3. T-BUILD-07 (kept): settle the open questions in TODO.md
    (which provider; manual switch or automatic failover). It is about *transcription*;
    off-machine *summaries* are already allowed per meeting.
@@ -170,6 +172,9 @@ upgrades confirmed harmless.
   identifier requirement or permissions are lost (exact steps in build-notes).
 - Never let the app write to `~/.claude` or other global agent config; it's an absolute
   requirement. Keep `MACALLA_DISABLE_AGENT_SKILLS` and the removed hook installer.
+- Speaker naming (TODO.md → Unscheduled, "Name recurring speakers"): name speakers
+  within 45 days of a recording or their candidates are gone. Ask whether summaries now
+  show names on notes where speakers were named; unconfirmed.
 - Transcription stays local on Soniqo Parakeet Batch (it keeps speaker labels; oMLX
   speech is consolidation-only, Unscheduled). No cloud transcription fallback without an
   explicit choice (T-BUILD-07). Summaries may go off-machine, chosen per meeting.
