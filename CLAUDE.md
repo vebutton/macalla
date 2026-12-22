@@ -131,6 +131,8 @@ upgrades confirmed harmless.
    **T-BUILD-12** (release build, timed) comes after T-BUILD-13: a new binary makes every
    existing keychain item prompt again. Steps in TODO.md → Item detail. Leave `target/`
    alone until then: the daily-use app lives in `target/debug/bundle`.
+   **T-BUILD-14** (export save dialog, one-line fork change) rides on the same rebuild.
+   Ask whether the Cowork MCP test ran (handoff in `lab/`, TODO.md → Unscheduled).
 3. T-BUILD-07 (kept): settle the open questions in TODO.md
    (which provider; manual switch or automatic failover). It is about *transcription*;
    off-machine *summaries* are already allowed per meeting.

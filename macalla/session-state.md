@@ -488,6 +488,16 @@ optionally `CARGO_INCREMENTAL=0`, in `.envrc`; estimated 34 GB → 10–15 GB.
 - Deleting all candidates: the current-build ones are still useful for naming speakers
   on recent notes and may not prompt.
 
+**Later in the session**
+- **Calendar matching over MCP:** the CLI already ships an MCP server (`macalla mcp`,
+  `apps/cli/src/mcp.rs`). Probed it over stdio with a bare environment: starts, 13
+  tools, 20 resources. None of the 125 meetings has a calendar link (`event_id` empty,
+  no calendar connected in the app), so matching has to be by time. Wrote a Cowork test
+  handoff (local-only `lab/`). Unscheduled line added.
+- **Export location:** a fixed folder is already a setting (Settings → General →
+  Storage). A save dialog each time is a one-condition fork change, since upstream
+  gates its existing dialog to the App Store build. Opened T-BUILD-14.
+
 **Session close (2026-12-21)**
-- T-BUILD-13 opened (agreed in the session as "a check on Dec 28"). Next rebuild
+- T-BUILD-14 opened (agreed). T-BUILD-13 opened (agreed in the session as "a check on Dec 28"). Next rebuild
   (T-BUILD-12) will make every existing item prompt again, so T-BUILD-13 comes first.

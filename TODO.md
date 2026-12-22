@@ -48,6 +48,7 @@
 - [x] T-BUILD-11 Thinking "Off" option (fork change): Reasoning effort → Off on the Custom provider sends `chat_template_kwargs.enable_thinking: false`, so thinking models on oMLX summarize without thinking (resolved 2026-11-13: built, re-signed and confirmed in the app; summaries with Off return quickly)
 - [ ] T-BUILD-12 Optimized bundle: build the recording app in release mode with debug assertions kept on, time on-device transcription and speaker labelling before and after, and keep whichever build wins
 - [ ] T-BUILD-13 Keychain prompts on voiceprint expiry: confirm that candidates made by the current build expire without prompting, and if they don't, sign with a stable identity so rebuilds stop multiplying prompts
+- [ ] T-BUILD-14 Export asks where to save (fork change): note export opens a macOS save dialog instead of writing straight to the Export location or Downloads
 
 ## 2. Item detail
 
@@ -99,6 +100,14 @@
   Development certificate gives a `teamid:` partition that survives rebuilds) before
   T-BUILD-12. Existing items would still need one more round of approvals or a
   cleanup. Background and the cleanup recipe: `macalla/build-notes.md` → Keychain.
+- **T-BUILD-14** — After T-BUILD-13 (its rebuild brings back keychain prompts). Upstream
+  already has the save dialog, gated to the App Store build: `export-modal.tsx`
+  (`isAppStoreBuild() ? save(...) : defaultPath`). Change: add a switch to
+  `apps/desktop/src/macalla.ts` and use it in that condition; `dialog:default` already
+  allows `save`. The dialog opens on the Export location setting (or Downloads), so that
+  setting still picks the starting folder. Cancel returns `null`, which upstream already
+  handles. No-code alternative in the meantime: Settings → General → Storage → Export
+  location.
 
 ## 3. Open questions
 - Which third-party transcription API is the fallback? Resolves at T-BUILD-07.
@@ -137,6 +146,11 @@ Ideas that came up but aren't committed work. No ID until promoted into a track.
 - Let the note title be edited while recording too (header input is still hidden while
   live; one-line change in `outer-header/index.tsx`). Renaming after recording is done.
 - Contribute a fix upstream (branch from `main`, never `macalla`).
+- Use the app's built-in MCP server (`macalla mcp`: 9 read-only tools, 4 that write or
+  propose) from Cowork / Claude Desktop, e.g. to find the recording behind a calendar
+  appointment. Recordings carry no calendar link, so matching is by time (UTC
+  `started_at`/`ended_at`). Test pending, handoff in local-only `lab/`. Open: whether
+  Cowork tasks can call local MCP servers at all.
 - Voiceprint storage: upstream keeps every voiceprint as its own keychain item (about
   1,200 here), so any trust change prompts once per item. Better: one keychain item
   holding a key, voiceprints encrypted in `app.db`. Also, the expiry sweep ignores a
