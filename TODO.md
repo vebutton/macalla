@@ -120,7 +120,7 @@ Recurring work: no IDs, no checkboxes, tracked by last-run date.
 
 | Operation | Cadence / trigger | Last run | Notes |
 |---|---|---|---|
-| Sync upstream | Before a build session, or when upstream fixes are wanted | 2026-11-13 (fast-forward, web docs and CI only) | Fast-forward `main` to `upstream/main`, then merge `main` into `macalla`. Re-check pinned toolchain versions after syncing. **Watch:** unmerged upstream branch `devin/…-advanced-pro-gates` (2026-11-10) puts custom template authoring, scheduled recording and advanced Chat helpers behind Pro. If it lands, the next sync would lock editing the default summary template; unlock it in the fork like the app-icon picker. Reviewed 2026-11-13: `upstream/main` 5 commits ahead (web docs, CI action pinning), no app code. |
+| Sync upstream | Before a build session, or when upstream fixes are wanted | 2026-11-13 (fast-forward, web docs and CI only) | Fast-forward `main` to `upstream/main`, then merge `main` into `macalla`. Re-check pinned toolchain versions after syncing. Check whether `apps/cli/src/mcp.rs` changed: the MCP server is relied on from Cowork. **Watch:** unmerged upstream branch `devin/…-advanced-pro-gates` (2026-11-10) puts custom template authoring, scheduled recording and advanced Chat helpers behind Pro. If it lands, the next sync would lock editing the default summary template; unlock it in the fork like the app-icon picker. Reviewed 2026-11-13: `upstream/main` 5 commits ahead (web docs, CI action pinning), no app code. |
 
 ## 5. Unscheduled
 Ideas that came up but aren't committed work. No ID until promoted into a track.

@@ -101,7 +101,8 @@ Upstream's stack, pinned by upstream. Don't pick different versions.
 - **Status:** Working tool in daily use (2026-11-01): bundled app records mic and system
   audio, transcribes on-device on demand (T-BUILD-09, closed 2026-11-07), summarizes
   via oMLX, CLI exports Markdown. Live webinars confirmed (T-BUILD-06, closed
-  2026-11-13). Left: T-BUILD-07 (API fallback), T-BUILD-12 (release build), T-BUILD-13
+  2026-11-13). **Key win (2026-12-21):** the app's MCP server serves meetings to Claude
+  Desktop and Cowork, and the operator's Cowork projects rely on it. Left: T-BUILD-07 (API fallback), T-BUILD-12 (release build), T-BUILD-13
   (keychain prompts check).
 - **Depends on:** Nothing. This is the first track.
 
@@ -160,9 +161,10 @@ upgrades confirmed harmless.
 - Keychain prompts ("wants to access key `com.anarlog.dev.secure-store`"): click Allow,
   never Deny (Deny orphans the item). Cause and cleanup recipe: build-notes → Keychain.
   Never run `security dump-keychain -a` or `-d` on the login keychain.
-- The app's MCP server (`macalla mcp`) is registered in Claude Desktop and used by the
-  operator's Cowork projects; it has write tools too. After T-BUILD-12 or any CLI change,
-  check it still lists meetings. Details: build-notes → MCP server.
+- **The MCP server (`macalla mcp`) is a key win; protect it.** The operator's Cowork
+  projects depend on it. Before any rebuild, CLI change or upstream sync, check for
+  changes to `apps/cli/src/mcp.rs` or the CLI; afterwards, confirm it still lists
+  meetings. It has write tools too. Details: build-notes → MCP server.
 - Record only from the bundle (Finder or `open`), never `pnpm dev:desktop`: dev mode
   attributes audio permissions to the editor. Every rebuild must be re-signed with the
   identifier requirement or permissions are lost (exact steps in build-notes).
