@@ -441,3 +441,53 @@ optionally `CARGO_INCREMENTAL=0`, in `.envrc`; estimated 34 GB → 10–15 GB.
 **Session close (2026-11-19)**
 - Commits `72ce26a3ef` and this close; pushed to origin. No TODO.md changes: no new
   items or open questions came out of this thread.
+
+## 2026-12-21 — Keychain prompts from voiceprint expiry
+
+**Done**
+- **Diagnosed 60+ keychain prompts at one launch** ("Anarlog Dev wants to access key
+  `com.anarlog.dev.secure-store`"). Not a new bug: upstream stores every voiceprint as
+  its own login-keychain item (about 1,400 at the time), candidates expire after 45 days
+  (`plugins/transcription/src/voiceprint.rs`), and the expiry sweep reads each item
+  before deleting it (`plugins/store2/src/chunked.rs`). The first candidates, from early
+  November and made by builds older than the current Nov 12 binary, came due from
+  Dec 19. The log showed `voiceprint_candidates_expired removed=90` two minutes after
+  launch.
+- **Confirmed the sweep timing** (`audio_retention.rs`: about 2 min after launch, then
+  every 6 h) so two same-day recordings could go ahead with the app left running.
+- **Checked that missing candidates are safe:** every read skips a missing item, and a
+  delete of a missing item counts as success.
+- **Cleaned up:** with the app quit, deleted the 173 candidate items created before the
+  current binary (cutoff 2026-11-12 23:25Z) using `security delete-generic-password`.
+  Tested one first; no prompts. Kept 974 current-build candidates, 66 exemplars and
+  the API key. Database untouched: 168 rows pointing at deleted items expire quietly by
+  Dec 27.
+- **Verified after relaunch:** no prompts; the sweep removed 5 due candidates silently;
+  no keychain warnings in the log.
+- Docs: build-notes → new Keychain section (and the old "shouldn't recur" claim
+  corrected); TODO.md → T-BUILD-13, a T-BUILD-12 keychain note, an Unscheduled
+  voiceprint-storage line.
+
+**Findings**
+- The `codesign` identifier requirement keeps privacy grants across rebuilds but not
+  keychain trust. Items from older builds prompt; current-build items are unconfirmed
+  (T-BUILD-13, first due 2026-12-27/28).
+- Deny on an expiry prompt orphans the item: the sweep ignores the failed delete and
+  drops the row. Keychain and database matched exactly (1,147 candidates) before the
+  cleanup, so no orphans so far.
+- Candidates grow by 10–20 per recording and level off around 45 days' worth; exemplars
+  only grow.
+- A voiceprint is a speaker embedding, not audio, and is biometric data about the
+  people recorded, so the keychain choice is reasonable. One-item-per-secret is what
+  hurts.
+
+**Ruled out**
+- `security dump-keychain -a` to read access lists: hung over 2 minutes, stopped
+  (possibly behind a dialog). Not reused.
+- "Always Allow" as a fix: it covers one item, which is then deleted.
+- Deleting all candidates: the current-build ones are still useful for naming speakers
+  on recent notes and may not prompt.
+
+**Session close (2026-12-21)**
+- T-BUILD-13 opened (agreed in the session as "a check on Dec 28"). Next rebuild
+  (T-BUILD-12) will make every existing item prompt again, so T-BUILD-13 comes first.

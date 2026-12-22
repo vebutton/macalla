@@ -101,7 +101,8 @@ Upstream's stack, pinned by upstream. Don't pick different versions.
 - **Status:** Working tool in daily use (2026-11-01): bundled app records mic and system
   audio, transcribes on-device on demand (T-BUILD-09, closed 2026-11-07), summarizes
   via oMLX, CLI exports Markdown. Live webinars confirmed (T-BUILD-06, closed
-  2026-11-13). Left: T-BUILD-07 (API fallback).
+  2026-11-13). Left: T-BUILD-07 (API fallback), T-BUILD-12 (release build), T-BUILD-13
+  (keychain prompts check).
 - **Depends on:** Nothing. This is the first track.
 
 **Further tracks:** None yet. Candidates sit in `TODO.md` → Unscheduled.
@@ -115,21 +116,22 @@ Upstream's stack, pinned by upstream. Don't pick different versions.
 
 > Task state is not kept here: open items, progress and recurring work live in `TODO.md`.
 
-**Last:** 2026-11-19. Short session on Homebrew upgrades: read Homebrew's upgrade code
-and confirmed they can't break Macalla (at worst bash or cmake gets re-linked, i.e.
-visible outside the repo). Removed a stray hand-made global `rustup` symlink. The
-build-notes brew section was rewritten (`72ce26a3ef`). Before that (2026-11-13):
-T-BUILD-11 and T-BUILD-06 closed, T-BUILD-12 opened after finding the debug bundle runs
-Soniqo's Swift/MLX unoptimized.
+**Last:** 2026-12-21. 60+ keychain prompts at launch, traced to upstream storing each
+voiceprint as its own keychain item; expiring candidates from older builds prompt when
+the sweep deletes them. Deleted the 173 old-build candidates (app quit, no prompts),
+verified a clean relaunch, opened T-BUILD-13. Before that (2026-11-19): Homebrew
+upgrades confirmed harmless.
 
 **Next session — pick up here:**
 1. Cold start: re-read CLAUDE.md and CLAUDE.local.md. Consult `macalla/session-state.md`
    on demand; `macalla/build-notes.md` has the rebuild steps and day-to-day settings.
-2. **T-BUILD-12 first** (unless something new comes up): release build with debug
-   assertions on, timed before and after. Steps in TODO.md → Item detail. Start with
-   the baseline; the operator picks the recording to copy. Leave `target/` alone until
-   then: the daily-use app lives in `target/debug/bundle`.
-3. T-BUILD-07 (kept): the last open Track 1 item. Settle the open questions in TODO.md
+2. **T-BUILD-13 on or after 2026-12-28:** ask whether the app prompted for the keychain
+   since Dec 27 and check `app.log` for `voiceprint_candidates_expired`. Steps and both
+   outcomes in TODO.md → Item detail.
+   **T-BUILD-12** (release build, timed) comes after T-BUILD-13: a new binary makes every
+   existing keychain item prompt again. Steps in TODO.md → Item detail. Leave `target/`
+   alone until then: the daily-use app lives in `target/debug/bundle`.
+3. T-BUILD-07 (kept): settle the open questions in TODO.md
    (which provider; manual switch or automatic failover). It is about *transcription*;
    off-machine *summaries* are already allowed per meeting.
 4. Next fork change: remember the last note view (TODO.md → Unscheduled). Propose
@@ -154,6 +156,9 @@ Soniqo's Swift/MLX unoptimized.
   `/opt/homebrew/bin`. A dependency upgrade can re-link bash or cmake: run the check in
   build-notes → Side effects after a broad `brew upgrade`. Claude Code is the cask
   `claude-code@latest`; upgrading it alone is safe.
+- Keychain prompts ("wants to access key `com.anarlog.dev.secure-store`"): click Allow,
+  never Deny (Deny orphans the item). Cause and cleanup recipe: build-notes → Keychain.
+  Never run `security dump-keychain -a` or `-d` on the login keychain.
 - Record only from the bundle (Finder or `open`), never `pnpm dev:desktop`: dev mode
   attributes audio permissions to the editor. Every rebuild must be re-signed with the
   identifier requirement or permissions are lost (exact steps in build-notes).

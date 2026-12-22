@@ -153,11 +153,43 @@ codesign --force --sign - --identifier com.hyprnote.dev \
   bundle at launch. `codesign` refuses a bundle carrying it, so clear it before re-signing.
 - Quit the running app before relaunching a new build. `prepare-binaries` is only needed
   when the CLI changes; frontend or icon changes need just the last two steps.
-- After a rebuild, the first read of the app's keychain entry
-  (`com.anarlog.dev.secure-store`, holds API keys) prompts for the login password.
-  "Always Allow" is safe; with the identifier requirement it shouldn't recur.
+- After a rebuild, expect keychain prompts: the identifier requirement does **not**
+  carry keychain trust across builds (see Keychain below). Click **Allow** or "Always
+  Allow", never Deny.
 - Debug builds never self-update (`updater2` returns early under `debug_assertions`), so
   the "Automatically install updates" toggle is harmless here.
+
+## Keychain: voiceprints and prompts
+- **What's stored:** service `com.anarlog.dev.secure-store` in the login keychain
+  (`~/Library/Keychains/login.keychain-db`, local, not iCloud). One item per secret:
+  the API key (`v2:ai-provider-api-keys:…`), confirmed voiceprints
+  (`v2:voiceprint_exemplars:<uuid>`, kept for good) and voiceprint candidates
+  (`v2:voiceprint_candidates:<uuid>`, 10–20 per recording, 45-day expiry). A voiceprint
+  is a speaker embedding (numbers, base64), not audio. `app.db` holds only the reference
+  (`keyring_scope`, `keyring_key`).
+- **Why it prompts (working explanation):** each item trusts only the exact binary that
+  created it or was last allowed to read it. The `codesign` identifier requirement keeps
+  *privacy* grants (mic, system audio) across rebuilds, but not keychain trust. Items
+  from older builds are confirmed to prompt; whether current-build items stay silent is
+  T-BUILD-13. "Always Allow" covers one item only.
+- **When:** the expiry sweep (`cleanup_expired_voiceprint_candidates`) runs about 2 min
+  after launch and then every 6 h. Deleting an item reads it first
+  (`plugins/store2/src/chunked.rs`), which prompts for items from an older build. On
+  2026-12-21 that was 60+ prompts at one launch.
+- **Deny is worse than Allow:** the sweep ignores a failed delete and drops the database
+  row, leaving an orphaned item nothing will clean up.
+- **Missing items are safe:** every candidate read skips a missing item, and deleting a
+  missing item counts as success. So stale candidates can be removed from the keychain
+  alone, with the app quit; the database rows then expire quietly.
+- **Cleanup recipe** (used 2026-12-21, no prompts): list candidate accounts with their
+  creation date from `security dump-keychain ~/Library/Keychains/login.keychain-db`
+  (metadata only; `svce`, `acct`, `cdat` fields), keep those created before the current
+  binary's build time, and for each run
+  `security delete-generic-password -s com.anarlog.dev.secure-store -a "<acct>"`.
+  Test one first; it should finish instantly. Leave exemplars and the API key.
+- **Don't** run `security dump-keychain -a` (access lists) on this keychain: it hung for
+  over 2 minutes, possibly behind a dialog. Never `-d` (decrypts, prompts per item).
+- Open question and fix: TODO.md → T-BUILD-13.
 
 ## Day-to-day use
 - **CLI:** on launch the app symlinks its CLI to `~/.local/bin/anarlog-dev`. The CLI picks

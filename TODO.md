@@ -47,6 +47,7 @@
 - [x] T-BUILD-09 On-demand transcription and summaries (fork change): nothing runs automatically after a recording, upload or relaunch (resolved 2026-11-07: switch in `apps/desktop/src/macalla.ts`; Re-transcribe and Generate summary on demand; post-stop view fix `8576136607` built and confirmed. Doesn't apply with audio retention "none")
 - [x] T-BUILD-11 Thinking "Off" option (fork change): Reasoning effort → Off on the Custom provider sends `chat_template_kwargs.enable_thinking: false`, so thinking models on oMLX summarize without thinking (resolved 2026-11-13: built, re-signed and confirmed in the app; summaries with Off return quickly)
 - [ ] T-BUILD-12 Optimized bundle: build the recording app in release mode with debug assertions kept on, time on-device transcription and speaker labelling before and after, and keep whichever build wins
+- [ ] T-BUILD-13 Keychain prompts on voiceprint expiry: confirm that candidates made by the current build expire without prompting, and if they don't, sign with a stable identity so rebuilds stop multiplying prompts
 
 ## 2. Item detail
 
@@ -88,6 +89,16 @@
      If not: restore the copied app, delete `target/release`, and instead shrink the
      debug cache (`CARGO_PROFILE_DEV_DEBUG=line-tables-only`, optionally
      `CARGO_INCREMENTAL=0`, in `.envrc`; about 20 GB estimated). Delete the test notes.
+  **Keychain cost (found 2026-12-21, see T-BUILD-13):** a new binary isn't trusted by
+  any existing keychain item, so after the switch every voiceprint and the API key
+  prompt once, and candidates prompt again as they expire. Settle T-BUILD-13 first.
+- **T-BUILD-13** — Check on or after 2026-12-28. The first candidates made by the
+  current build (Nov 12) expire 2026-12-27/28. No prompts: close it, cause confirmed as
+  "items trust only the exact binary that made them". Prompts: click **Allow**, never
+  Deny (Deny orphans the item), and plan a stable signing identity (a free Apple
+  Development certificate gives a `teamid:` partition that survives rebuilds) before
+  T-BUILD-12. Existing items would still need one more round of approvals or a
+  cleanup. Background and the cleanup recipe: `macalla/build-notes.md` → Keychain.
 
 ## 3. Open questions
 - Which third-party transcription API is the fallback? Resolves at T-BUILD-07.
@@ -126,6 +137,11 @@ Ideas that came up but aren't committed work. No ID until promoted into a track.
 - Let the note title be edited while recording too (header input is still hidden while
   live; one-line change in `outer-header/index.tsx`). Renaming after recording is done.
 - Contribute a fix upstream (branch from `main`, never `macalla`).
+- Voiceprint storage: upstream keeps every voiceprint as its own keychain item (about
+  1,200 here), so any trust change prompts once per item. Better: one keychain item
+  holding a key, voiceprints encrypted in `app.db`. Also, the expiry sweep ignores a
+  failed keychain delete and then drops the database row, which orphans the item.
+  Upstream-worthy; also a possible fork change.
 - Remove the upsell UI (e.g. "Get Pro" on the Summary tab) from the Macalla build. Done
   so far: the app-icon picker is unlocked.
 - Real word timestamps for Soniqo Parakeet batch transcripts: keep the model's own
